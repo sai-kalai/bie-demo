@@ -1,13 +1,13 @@
 # ==========================================
 # Stage 1: Build the application sysimage
 # ==========================================
-FROM julia:1.12.2 AS builder
+FROM julia:1.12 AS builder
 
 # Keep the existing resource constraints.
-ENV JULIA_CPU_THREADS=1 \
-    JULIA_NUM_PRECOMPILE_TASKS=1 \
-    JULIA_HEAP_SIZE_HINT=3G \
-    JULIA_PKG_PRECOMPILE_AUTO=0
+# ENV JULIA_CPU_THREADS=1 \
+#     JULIA_NUM_PRECOMPILE_TASKS=1 \
+#     JULIA_HEAP_SIZE_HINT=3G \
+#     JULIA_PKG_PRECOMPILE_AUTO=0
 
 WORKDIR /app
 
@@ -24,7 +24,7 @@ COPY Project.toml Manifest.toml ./
 RUN /usr/bin/time -v julia \
     --startup-file=no \
     --project=/app \
-    --heap-size-hint=6G \
+    # --heap-size-hint=6G \
     -e 'using Pkg; Pkg.instantiate(; verbose=true)'
 
 # Keep PackageCompiler in a separate build-only environment.
@@ -33,7 +33,7 @@ COPY build/Project.toml ./build/Project.toml
 RUN /usr/bin/time -v julia \
     --startup-file=no \
     --project=/app/build \
-    --heap-size-hint=6G \
+    # --heap-size-hint=6G \
     -e 'using Pkg; Pkg.instantiate(; verbose=true); Pkg.precompile()'
 
 # Copy application sources only after dependency installation to retain
@@ -44,20 +44,20 @@ COPY . .
 RUN /usr/bin/time -v julia \
     --startup-file=no \
     --project=/app/build \
-    --heap-size-hint=6G \
+    # --heap-size-hint=6G \
     /app/scripts/build_sysimage.jl
 
 
 # ==========================================
 # Stage 2: Minimal runtime
 # ==========================================
-FROM julia:1.12.2 AS runtime
+FROM julia:1.12 AS runtime
 
 # Keep the same Julia resource constraints at runtime.
-ENV JULIA_CPU_THREADS=1 \
-    JULIA_NUM_PRECOMPILE_TASKS=1 \
-    JULIA_HEAP_SIZE_HINT=3G \
-    JULIA_PKG_PRECOMPILE_AUTO=0
+# ENV JULIA_CPU_THREADS=1 \
+#     JULIA_NUM_PRECOMPILE_TASKS=1 \
+#     JULIA_HEAP_SIZE_HINT=3G \
+#     JULIA_PKG_PRECOMPILE_AUTO=0
 
 WORKDIR /app
 
@@ -75,4 +75,4 @@ COPY --from=builder /app/DemoWebsiteSysimage.so ./DemoWebsiteSysimage.so
 EXPOSE 8080
 
 # Keep the lightweight hello-world app.jl as the deployment entry point.
-CMD ["julia", "--startup-file=no", "--project=/app", "--sysimage=/app/DemoWebsiteSysimage.so", "/app/app.jl"]
+CMD ["julia", "--startup-file=no", "--project=/app", "--sysimage=/app/DemoWebsiteSysimage.so"]
