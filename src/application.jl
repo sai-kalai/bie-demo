@@ -43,6 +43,8 @@ function list_sessions(server::Server=Bonito.get_server())
     end
 end
 
+
+
 function make_app(view_factory=Dashboard)
 
     # Load the external stylesheet as a Bonito asset.
@@ -72,6 +74,10 @@ function make_app(view_factory=Dashboard)
                 # acc += delta
                 @time sync!(state.simulation, state.controls)
                 # @warn delta
+
+                @info "time since last sync (ms): $delta"
+                update_plot_z(session, state.simulation)
+
                 timestamp = time_ns()
             end
         end

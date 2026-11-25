@@ -17,6 +17,6 @@ include("figures/boundary.jl")
 include("figures/surface.jl")
 
 
-export make_view, surface_plot
+export make_view, surface_plot, update_plot_z
 
 end
