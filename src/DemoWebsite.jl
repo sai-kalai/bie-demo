@@ -27,17 +27,27 @@ export start_server, make_app
 
 export main
 
-function julia_main()::Cint
-    @info "julia main"
+
+function real_main()
     app = make_app()
     server = start_server(app)
     @info server
+
+    return server
+end
+
+
+function julia_main()::Cint
+    @info "julia main"
+    server = real_main()
     wait(server)
     return 0
 end
 
 function @main(ARGS)
+    @info ARGS
     julia_main()
+    return 0
 end
 
 end

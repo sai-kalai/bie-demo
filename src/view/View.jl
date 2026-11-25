@@ -4,7 +4,7 @@ module View
 using Observables
 using Observables: ObservablePair
 using Bonito
-using WGLMakie
+using PlotlyLight
 
 # TODO: make this an ext package to support different plotting/etc
 using ..ViewModel
