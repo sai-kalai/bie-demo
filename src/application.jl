@@ -49,7 +49,7 @@ function make_app(view_factory=Dashboard)
 
     # Load the external stylesheet as a Bonito asset.
     stylesheet = Bonito.Asset(
-        joinpath(@__DIR__, "..", "assets", "styles.css")
+        joinpath(pwd(), "assets", "styles.css")
     )
 
     return App(; title="PDE Visualization") do session, request
@@ -99,7 +99,7 @@ function start_server(app)
         app,
         "0.0.0.0",
         8080;
-        proxy_url=".",
+        # proxy_url=".",
     )
     return server
 end
