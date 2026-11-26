@@ -9,6 +9,8 @@ function get_t(n)
     range(0, 2π; length=n + 1)[1:(end-1)]
 end
 
+include("configuration.jl")
+
 include("model/Model.jl")
 include("viewmodel/ViewModel.jl")
 include("view/View.jl")
@@ -27,7 +29,6 @@ include("startup.jl")
 export start_server, make_app
 
 export main
-
 
 function real_main()
     app = make_app()
