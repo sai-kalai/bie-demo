@@ -16,6 +16,7 @@ function prepare_plot_data(state::SimulationState)
     return x, y, z
 end
 
+# this belongs in application?
 function update_plot_z(session, state::SimulationState, plot_div_id=PLOT_DIV)
 
     _, _, z = prepare_plot_data(state)
