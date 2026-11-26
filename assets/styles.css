@@ -28,7 +28,7 @@ body {
 /* Shared card appearance */
 .dashboard-card {
     color: white;
-    background-color: silver;
+    background-color: black;
     border-radius: 2px;
     box-sizing: border-box;
     min-width: 0;
