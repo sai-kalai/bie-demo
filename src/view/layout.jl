@@ -1,46 +1,17 @@
-"""
-    Dashboard layout definition
-
-"""
-
-"""
-    DefaultCard(content=DOM.div(); class_name)
-
-Create a dashboard container with a semantic CSS class.
-"""
 function DefaultCard(content=DOM.div(); class_name)
     return Card(content; class=class_name)
 end
 
-
-function Controls(state::State)
-
-    controls = state.controls
-
+function Controls(controls::ControlState)
     return make_view(controls)
 end
 
-function Controls(session::Session)
-    state = get_state(session)
-    return Controls(state)
-end
-
-function Dashboard(session::Session)
-    state = get_state(session)
-    Dashboard(state)
-end
-
-function Dashboard(state::State)
+function Dashboard(controls::ControlState, simulation::SimulationState)
     # The plot that the frontend displays.
 
 
-    plot = surface_plot(state; figsize=(1300, 760))
-
-    controls = Controls(state)
-
-
     sidebar = DefaultCard(
-        controls;
+        Controls(controls);
         class_name="dashboard-card dashboard-sidebar",
     )
 
@@ -50,7 +21,8 @@ function Dashboard(state::State)
     )
 
     main = DefaultCard(
-        plot;
+        surface_plot(simulation; figsize=(1300, 760))
+        ;
         class_name="dashboard-card dashboard-main",
     )
 
