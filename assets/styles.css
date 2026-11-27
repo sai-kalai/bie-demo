@@ -22,7 +22,8 @@ body {
     margin: 8px;
     padding: 8px;
     position: relative;
-    overflow: hidden;
+    grid-template-columns: 3fr 10fr;
+    grid-template-rows: 1fr 10fr 1fr;
 }
 
 /* Shared card appearance */

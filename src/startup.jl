@@ -7,6 +7,8 @@ function make_app(view_factory=(s)->Dashboard(s.controls, s.simulation))
         joinpath(pwd(), "assets", "styles.css")
     )
 
+    println(pwd())
+
     PlotlyLight.preset.template.plotly_dark!()
 
     return App(; title="PDE Visualization") do session, request

@@ -34,20 +34,17 @@ function Dashboard(controls::ControlState, simulation::SimulationState)
         class_name="dashboard-card dashboard-footer",
     )
 
+#NOTE: style here
     return Grid(
         sidebar,
         header,
         main,
         footer;
-        columns="2fr 5fr",
-        rows="1fr 10fr 1fr",
         areas="""
         'header header'
         'sidebar main'
         'footer footer';
         """,
-        width="100%",
-        height="100%",
         class="dashboard-grid",
     )
 end

@@ -64,11 +64,12 @@ function make_view(x::Choice)
     return Bonito.DOM.div(
         dropdown,
         variant_view;
-        style=Bonito.Styles(
-            "display" => "flex",
-            "flex-direction" => "column",
-            "gap" => "10px",
-        ),
+# NOTE: style here
+        # style=Bonito.Styles(
+        #     "display" => "flex",
+        #     "flex-direction" => "column",
+        #     "gap" => "10px",
+        # ),
     )
 end
 
