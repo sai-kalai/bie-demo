@@ -28,7 +28,7 @@ end
 
 # default constructor
 function SimulationState()
-    pb = make_prob(
+    @showtime pb = make_prob(
         20,
         :Laplace,
         t->(sin(t), cos(t)),
@@ -37,9 +37,9 @@ function SimulationState()
         :Interior,
     )
 
-    alg = make_alg(:Indirect, 0.05)
+    @showtime alg = make_alg(:Indirect, 0.05)
 
-    sol = make_sol(pb, alg)
+    @showtime sol = make_sol(pb, alg)
 
     return SimulationState(
         pb,

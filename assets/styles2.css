@@ -1,0 +1,287 @@
+
+/*
+ * PDE Solver Studio — visual skin
+ * Load AFTER Tailwind and the existing component styles.
+ * Keeps the existing IDs, data attributes and JavaScript hooks intact.
+ */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+  color-scheme: dark;
+  --void: #07070b;
+  --obsidian: #0d0d14;
+  --panel: #11111b;
+  --panel-raised: #171723;
+  --ink: #f3efff;
+  --muted: #9994aa;
+  --line: rgba(255,255,255,.10);
+  --line-strong: rgba(255,255,255,.17);
+  --purple: #bd5cff;
+  --purple-rgb: 189,92,255;
+  --green: #a6ff4d;
+  --green-rgb: 166,255,77;
+  --orange: #ff9a45;
+  --orange-rgb: 255,154,69;
+  --accent: var(--purple);
+  --accent-rgb: var(--purple-rgb);
+  --radius: 16px;
+  --shadow-panel: 0 18px 55px rgba(0,0,0,.42), inset 0 1px 0 rgba(255,255,255,.045);
+}
+
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: #70409a var(--obsidian); }
+html { background: var(--void); }
+body {
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: "DM Sans", system-ui, sans-serif;
+  background:
+    radial-gradient(ellipse at 10% 0%, rgba(var(--purple-rgb),.14), transparent 34rem),
+    radial-gradient(ellipse at 95% 85%, rgba(var(--green-rgb),.07), transparent 34rem),
+    linear-gradient(145deg, #08080d 0%, #0b0a12 52%, #08090d 100%);
+  letter-spacing: -.012em;
+}
+::selection { color: #08070d; background: var(--green); }
+button, input, select { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--green) !important; outline-offset: 3px; }
+
+/* Fine technical grid; deliberately quiet behind the data. */
+.cyber-grid-bg {
+  background-image:
+    linear-gradient(rgba(255,255,255,.026) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.026) 1px, transparent 1px),
+    radial-gradient(ellipse at 50% 0%, rgba(var(--purple-rgb),.09), transparent 55%);
+  background-size: 32px 32px, 32px 32px, auto;
+}
+
+/* Global panels */
+.hud-panel {
+  position: relative;
+  background: linear-gradient(145deg, rgba(23,22,34,.96), rgba(13,13,21,.96));
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-panel);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+.hud-panel::before {
+  content: "";
+  position: absolute;
+  inset: 0 14px auto;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.14), transparent);
+  pointer-events: none;
+}
+.hud-bracket::before, .hud-bracket::after {
+  width: 15px; height: 15px; z-index: 20; pointer-events: none;
+}
+.hud-bracket::before { top: -1px; left: -1px; border-top: 2px solid var(--purple); border-left: 2px solid var(--purple); }
+.hud-bracket::after { bottom: -1px; right: -1px; border-bottom: 2px solid var(--green); border-right: 2px solid var(--green); }
+
+header.hud-panel {
+  border-radius: 0;
+  background: rgba(9,9,14,.88);
+  border-color: var(--line);
+  box-shadow: 0 10px 35px rgba(0,0,0,.34);
+}
+header h1 { font-family: "Space Mono", monospace; letter-spacing: -.055em; }
+header h1 .text-neonPurple { color: var(--purple) !important; text-shadow: 0 0 20px rgba(var(--purple-rgb),.48); }
+header [class*="bg-obsidian"] { background: rgba(18,17,27,.92); }
+header [id="headerStatusBadge"] {
+  color: var(--green) !important;
+  border: 1px solid rgba(var(--green-rgb),.38) !important;
+  background: rgba(var(--green-rgb),.08) !important;
+  border-radius: 999px;
+  padding-inline: 14px;
+}
+header [id="headerStatusBadge"]:hover { background: rgba(var(--green-rgb),.15) !important; }
+
+/* Typography and scientific readouts */
+h1, h2, h3, .font-mono, code, output, [id^="val"], #telemetryGrid, #telemetryCFL,
+#telemetryFPS, #telemetryTime, #probeCoords, #probeValue, #energyNormValue {
+  font-family: "Space Mono", ui-monospace, monospace !important;
+}
+h2 { letter-spacing: .075em; }
+p { line-height: 1.55; }
+.text-zinc-500, .text-zinc-600 { color: #777287 !important; }
+.text-zinc-400 { color: var(--muted) !important; }
+.text-zinc-300 { color: #c9c3d6 !important; }
+.text-zinc-200 { color: #e7e1f1 !important; }
+.text-white { color: #fff !important; }
+
+/* Accent colour is intentionally consistent across every interactive control.
+   Purple is the one control accent; green/orange remain data-visualization colours. */
+.text-neonPurple, .text-neonGreen, .text-neonOrange { color: var(--accent) !important; }
+.bg-neonPurple, .bg-neonGreen, .bg-neonOrange { background-color: var(--accent) !important; }
+.border-neonPurple, .border-neonGreen, .border-neonOrange { border-color: rgba(var(--accent-rgb),.58) !important; }
+.text-glow-purple, .text-glow-green, .text-glow-orange { text-shadow: 0 0 14px rgba(var(--accent-rgb),.45) !important; }
+.glow-purple, .glow-green, .glow-orange { box-shadow: 0 0 20px rgba(var(--accent-rgb),.20) !important; }
+
+/* Equation selector */
+.eq-pill {
+  color: #c8c2d4 !important;
+  background: rgba(255,255,255,.025) !important;
+  border: 1px solid var(--line) !important;
+  border-radius: 10px;
+  transition: .2s ease;
+}
+.eq-pill:hover { color: white !important; border-color: rgba(var(--accent-rgb),.65) !important; transform: translateY(-1px); }
+.eq-pill.active {
+  color: white !important;
+  border-color: var(--accent) !important;
+  background: rgba(var(--accent-rgb),.15) !important;
+  box-shadow: 0 0 0 1px rgba(var(--accent-rgb),.12), 0 0 24px rgba(var(--accent-rgb),.13) !important;
+}
+.eq-pill > span { background: var(--accent) !important; box-shadow: 0 0 9px rgba(var(--accent-rgb),.75); }
+
+/* Parameter values: same accent treatment, irrespective of parameter. */
+[id^="val"] {
+  color: var(--accent) !important;
+  background: rgba(var(--accent-rgb),.10) !important;
+  border: 1px solid rgba(var(--accent-rgb),.30) !important;
+  border-radius: 7px;
+  font-variant-numeric: tabular-nums;
+}
+input[type="range"].neon-slider {
+  width: 100%; height: 5px; border: 0; border-radius: 99px;
+  background: linear-gradient(90deg, rgba(var(--accent-rgb),.85), rgba(255,255,255,.13)) !important;
+  cursor: pointer; accent-color: var(--accent);
+}
+input[type="range"].neon-slider::-webkit-slider-thumb {
+  appearance: none; width: 17px; height: 17px; border-radius: 50%;
+  background: #100d18; border: 2px solid var(--accent);
+  box-shadow: 0 0 0 4px rgba(var(--accent-rgb),.13), 0 0 15px rgba(var(--accent-rgb),.42);
+  transition: transform .16s ease;
+}
+input[type="range"].neon-slider::-webkit-slider-thumb:hover { transform: scale(1.16); background: var(--accent); }
+input[type="range"].neon-slider::-moz-range-thumb {
+  width: 17px; height: 17px; border-radius: 50%; background: #100d18;
+  border: 2px solid var(--accent); box-shadow: 0 0 0 4px rgba(var(--accent-rgb),.13);
+}
+input[type="range"].neon-slider:focus-visible { outline: none !important; }
+input[type="range"].neon-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 5px rgba(var(--accent-rgb),.2), 0 0 18px rgba(var(--accent-rgb),.55); }
+
+/* Nudges: one visual language, not one colour per operation. */
+.nudge-btn, .nudge-purple, .nudge-green, .nudge-orange {
+  min-height: 68px;
+  color: #e9e3f2 !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.045), rgba(255,255,255,.015)) !important;
+  border: 1px solid rgba(var(--accent-rgb),.28) !important;
+  border-radius: 11px;
+  transition: transform .18s ease, border-color .18s ease, background .18s ease, box-shadow .18s ease;
+}
+.nudge-btn span:first-child { color: var(--accent) !important; font-weight: 700; }
+.nudge-btn:hover {
+  border-color: var(--accent) !important;
+  background: rgba(var(--accent-rgb),.11) !important;
+  box-shadow: 0 8px 24px rgba(var(--accent-rgb),.11), inset 0 0 20px rgba(var(--accent-rgb),.035);
+  transform: translateY(-2px);
+}
+.nudge-btn:active { transform: scale(.975); }
+
+/* All segmented controls, view tabs, speed choices and action buttons */
+.bc-btn, .view-btn, .speed-btn, #btnStep, #btnResetSim, #btnPlayPause,
+button[data-bc], button[data-view], button[data-speed] {
+  border-radius: 9px !important;
+  transition: color .18s ease, background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+.bc-btn, .view-btn, .speed-btn {
+  color: #c9c3d6 !important;
+  background: rgba(255,255,255,.025) !important;
+  border: 1px solid var(--line) !important;
+}
+.bc-btn:hover, .view-btn:hover, .speed-btn:hover {
+  color: white !important; border-color: rgba(var(--accent-rgb),.55) !important;
+}
+.bc-btn.active, .view-btn.active, .speed-btn.active {
+  color: white !important;
+  background: rgba(var(--accent-rgb),.16) !important;
+  border-color: var(--accent) !important;
+  box-shadow: inset 0 0 0 1px rgba(var(--accent-rgb),.10), 0 0 17px rgba(var(--accent-rgb),.12) !important;
+}
+#btnPlayPause {
+  color: var(--void) !important;
+  background: var(--accent) !important;
+  border: 1px solid var(--accent) !important;
+  box-shadow: 0 0 22px rgba(var(--accent-rgb),.22) !important;
+}
+#btnPlayPause:hover { filter: brightness(1.1); transform: translateY(-1px); }
+#btnStep, #btnResetSim {
+  color: #e8e2f1 !important;
+  background: rgba(255,255,255,.035) !important;
+  border: 1px solid var(--line-strong) !important;
+}
+#btnStep:hover, #btnResetSim:hover {
+  color: white !important; border-color: var(--accent) !important;
+  box-shadow: 0 0 16px rgba(var(--accent-rgb),.12);
+}
+
+/* Plot: make it the visual hero. Do not recolour canvas pixels. */
+#canvasContainer {
+  min-height: 540px;
+  background: #08080d;
+  border-color: rgba(var(--purple-rgb),.24);
+  box-shadow: 0 24px 70px rgba(0,0,0,.48), 0 0 45px rgba(var(--purple-rgb),.055);
+}
+#canvasContainer > div:first-child {
+  background: rgba(15,14,23,.94) !important;
+  border-bottom: 1px solid var(--line) !important;
+}
+#canvasWrapper { background: #08080d !important; }
+#pdeCanvas { display: block; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
+#probeCoords, #probeValue { font-variant-numeric: tabular-nums; }
+#nudgeToast {
+  color: var(--accent) !important;
+  border-color: rgba(var(--accent-rgb),.38) !important;
+  background: rgba(9,8,14,.88) !important;
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0,0,0,.3);
+}
+.colormap-gradient {
+  /* This is the field's data scale, not a control accent. */
+  background: linear-gradient(90deg, #09090f 0%, #56258b 28%, #bd5cff 50%, #ff9a45 76%, #a6ff4d 100%);
+  border: 1px solid rgba(255,255,255,.2);
+}
+
+/* Telemetry / playback footer */
+#sparklineCanvas { display: block; }
+#energyNormValue { color: var(--green) !important; }
+#telemetryCFL, #telemetryFPS, #telemetryTime { color: var(--accent) !important; }
+#telemetryGrid { color: #eee8f7 !important; }
+#statusDot { background: var(--green) !important; box-shadow: 0 0 10px rgba(var(--green-rgb),.8); }
+.animate-live-dot { animation: pulse-live 1.7s ease-in-out infinite; }
+@keyframes pulse-live { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.45; transform:scale(.82); } }
+
+/* Small details */
+label { cursor: pointer; }
+button:disabled { opacity: .42; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+#canvasWrapper > div { max-width: calc(100% - 24px); }
+main { align-content: stretch; }
+aside { min-width: 0; }
+#canvasContainer { min-width: 0; }
+#canvasContainer .view-btn { font-size: 11px; }
+#canvasContainer .colormap-gradient { min-width: 90px; }
+
+/* Responsive: controls stack naturally, plot remains generous. */
+@media (min-width: 1024px) {
+  main { grid-template-columns: minmax(290px, 340px) minmax(0, 1fr) !important; }
+  main > aside { grid-column: 1 !important; }
+  main > div.lg\:col-span-8 { grid-column: 2 !important; }
+}
+@media (max-width: 1023px) {
+  #canvasContainer { min-height: 460px; }
+  header nav { order: 3; width: 100%; }
+}
+@media (max-width: 640px) {
+  main { padding: 12px !important; gap: 12px !important; }
+  aside, main > div { gap: 12px !important; }
+  .hud-panel { border-radius: 13px; }
+  #canvasContainer { min-height: 390px; }
+  #canvasContainer > div:first-child { align-items: flex-start; }
+  #canvasContainer .view-btn { white-space: nowrap; }
+  #nudgeToast { font-size: 9px !important; }
+  #sparklineCanvas { max-width: 112px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

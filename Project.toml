@@ -6,13 +6,17 @@ version = "0.1.0"
 Bonito = "824d6782-a2ef-11e9-3a09-e5662e0c26f8"
 BoundaryIntegralPDE = "58b2a5b9-46a1-47d2-a141-e25d04a557d9"
 Configurations = "5218b696-f38b-4ac9-8b61-a12ec717816d"
+DelaunayTriangulation = "927a84f5-c5f4-47a5-9785-b46e178433df"
 HTTP = "cd3eb016-35fb-5094-929b-558a96fad6f3"
-JSExpr = "97c1335a-c9c5-57fe-bc5d-ec35cebe8660"
 Observables = "510215fc-4207-5dde-b226-833fc4488ee2"
 PlotlyLight = "ca7969ec-10b3-423e-8d99-40f33abb42bf"
+PrecompileTools = "aea7be01-6a6a-4083-8856-8a6e6704d82a"
 Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
 YAML = "ddb6d928-2868-570f-bddf-ab3f9cf99eb6"
 
 [sources]
 BoundaryIntegralPDE = {rev = "refactor/deps-docker", url = "https://github.com/sai-kalai/BoundaryIntegralPDE.jl.git"}
 
+[compat]
+DelaunayTriangulation = "1.7.0"
+PrecompileTools = "1.4.0"

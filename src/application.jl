@@ -1,6 +1,6 @@
 # Logic and data storage for Bonito web app
 #
-using Bonito
+@showtime using Bonito
 
 struct ApplicationState{C,S}
     controls::C
@@ -9,12 +9,12 @@ end
 
 # Default state
 function ApplicationState()
-    controls = ViewModel.ControlState()
+    @showtime controls = ViewModel.ControlState()
 
-    prob = ViewModel.make_prob(controls)
-    alg = ViewModel.make_alg(controls)
+    @showtime prob = ViewModel.make_prob(controls)
+    @showtime alg = ViewModel.make_alg(controls)
 
-    sol = Model.make_sol(prob, alg) # TODO: probably shouldn't be calling model directly
+    @showtime sol = Model.make_sol(prob, alg) # TODO: probably shouldn't be calling model directly
 
     return ApplicationState(
         controls,

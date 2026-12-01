@@ -16,7 +16,7 @@ function Dashboard(controls::ControlState, simulation::SimulationState)
     )
 
     header = DefaultCard(
-        "BoundaryIntegralEquations.jl live demo";
+        "BoundaryIntegralPDE.jl live demo";
         class_name="dashboard-card dashboard-header",
     )
 
@@ -40,11 +40,6 @@ function Dashboard(controls::ControlState, simulation::SimulationState)
         header,
         main,
         footer;
-        areas="""
-        'header header'
-        'sidebar main'
-        'footer footer';
-        """,
         class="dashboard-grid",
     )
 end

@@ -1,10 +1,12 @@
 
 module View
 
+@showtime begin
 using Observables
 using Observables: ObservablePair
 using Bonito
 using PlotlyLight
+end
 
 
 # TODO: make this an ext package to support different plotting/etc

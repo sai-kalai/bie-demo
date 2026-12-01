@@ -21,7 +21,7 @@ function Starfish()
         RealInRange(0., 0., 2pi),
         RealInRange(0.5, 1.5),
         RealInRange(0.3, 2.0),
-        RealInRange(1, 10),
+        RealInRange(5, 1, 10),
     )
 end
 

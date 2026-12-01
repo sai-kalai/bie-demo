@@ -4,8 +4,8 @@ module Model
 # domain geometry and parameters, boundary condition shapes and parameters,
 # solver configuration, etc.
 
-using BoundaryIntegralPDE
-using Observables
+@showtime using BoundaryIntegralPDE
+@showtime using Observables
 
 include("state.jl")
 

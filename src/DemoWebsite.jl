@@ -31,10 +31,8 @@ export start_server, make_app
 export main
 
 function real_main()
-    app = make_app()
-    server = start_server(app)
-    @info server
-
+    @showtime app = make_app()
+    @showtime server = start_server(app)
     return server
 end
 
@@ -51,5 +49,8 @@ function @main(ARGS)
     julia_main()
     return 0
 end
+
+
+include("precompiles.jl")
 
 end

@@ -7,7 +7,7 @@ struct Bump{T} <: AbstractBCShape
     μ::RealInRange{T} #mean
 end
 
-defaultamplitude() = RealInRange(1., -1., 1.)
+defaultamplitude() = RealInRange(0.74, -1., 1.)
 
 function Bump()
     return Bump(
@@ -86,7 +86,7 @@ end
 # observables(x::Bump) = (observables(x.A)..., observables(x.μ)..., observables(x.α)...)
 # observables(x::WavePacket) = (observables(x.A)..., observables(x.μ)..., observables(x.α)...)
 
-BCShape = Union{Bump,Sinusoidal,WavePacket}
+BCShape = Union{WavePacket,Bump,Sinusoidal}
 
 observables(x::BCShape) = (observable(f) for f in fielditerator(x))
 

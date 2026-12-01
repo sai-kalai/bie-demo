@@ -50,8 +50,8 @@ end
 function ControlState()
     return ControlState(
         Switch(),
-        RealInRange(40, 100),
-        Choice(BoundaryShape),
+        RealInRange(80, 40, 100),
+        Choice(Starfish(), Circumference()),
         Choice(BCShape)
     )
 end

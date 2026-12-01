@@ -2,66 +2,146 @@
 
 
 using DemoWebsite: get_t
-using BoundaryIntegralPDE: data
+using BoundaryIntegralPDE: data, polygon
+
+using DelaunayTriangulation
+using DelaunayTriangulation: each_solid_triangle
 
 
 # temporary fix
-const PLOT_DIV = "surface-plot"
+const PLOT_DIV = "solution-plot"
 
 
-function prepare_plot_data(state::SimulationState)
+function prepare_plot_data(state::SimulationState; mode=:structured, offset=-1)
     sol = state._sol[]
-    x, y = unique.(eachrow(sol.x))
-    z = reshape(sol.u, length(x), length(y))
-    return x, y, z
+    if mode == :structured
+        x, y = unique.(eachrow(sol.x))
+        z = reshape(sol.u, length(x), length(y)) #reshaping but ws sends vector
+        return (;x=x, y=y, z=z)
+
+    elseif mode == :scatter
+        x, y = eachrow(sol.x)
+        z = sol.u
+
+        x_bdry, y_bdry = eachrow(sol.prob.boundary.x)
+        z_bdry = sol.prob.bc|>data
+
+        return (;x=[x; x_bdry], y=[y; y_bdry], z=[z; z_bdry]) #inner points and boundary points
+
+    elseif mode == :tri
+        @showtime inner_p = [Tuple(p) for p in eachcol(sol.x)]
+        @showtime bdary_p = polygon(sol.prob.boundary) # WARN: private api access
+
+        @showtime boundary_nodes, points = convert_boundary_points_to_indices(
+            [bdary_p,];
+            existing_points=inner_p
+        )
+
+        @showtime tri = triangulate(inner_p; boundary_nodes=boundary_nodes)
+
+        @showtime z = [
+            sol.u
+            data(sol.prob.bc)
+        ]
+
+        @showtime x, y = (getindex.(tri.points, _idx) for _idx in 1:2)
+
+        @showtime i, j, k = (getindex.(each_solid_triangle(tri), _idx) .+ offset for _idx in 1:3)
+
+        return (;type="mesh3d",
+x=x, y=y, z=z, i=i, j=j, k=k,
+intensity=z,
+intensitymode= "vertex",
+colorscale="Plasma",
+cauto=false,
+contour=(show=true, width=10),
+vertexcolor=z,
+showscale=false,
+
+)# WARN: breaks the api of x, y, z
+
+    else
+        error("not recognized: $mode")
+    end
 end
+
+const MODE = :tri
 
 # this belongs in application?
 function update_plot_z(session, state::SimulationState, plot_div_id=PLOT_DIV)
 
-    _, _, z = prepare_plot_data(state)
+    d = prepare_plot_data(state, mode=MODE)
+
+    # @info "inside update"
+    # @info [@show (n, m[1:3], m[end-3:end]) for (n, m) in pairs(d)]
+
 
     Bonito.evaljs(session, js"""
 
         plot_div = document.getElementById($plot_div_id);
 
-        za = Array.from({ length: $z.size[0] }, (_, i) =>
+        data = $d;
+        console.log("data")
+        console.log(data)
+
+        if ($MODE === "structured") {
+        data.z = Array.from({ length: data.z.size[0] }, (_, i) => // need to reshape after ws deserialization
             Array.from(
-                { length: $z.size[1] },
-                (_, j) => $z.array[i * $z.size[0] + j]
+                { length: data.z.size[1] },
+                (_, j) => data.z.array[i * data.z.size[0] + j]
             )
         );
-
+} else {}
         // Keep only the newest pending update.
-        plot_div._pendingZ = za;
+
+        plot_div._pendingData = data;
 
         // Schedule at most one update at a time.
-        if (!plot_div._zUpdateScheduled) {
-            plot_div._zUpdateScheduled = true;
+        if (!plot_div._dataUpdateScheduled) {
+            plot_div._dataUpdateScheduled = true;
 
             const applyUpdate = async () => {
 
-                const nextZ = plot_div._pendingZ;
-                plot_div._pendingZ = null;
+                const nextData = plot_div._pendingData;
+                plot_div._pendingData = null;
 
-                if (nextZ !== null) {
-                    const scene = plot_div._fullLayout.scene._scene;
-                    scene.saveLayout(plot_div.layout);
+                if (nextData !== null) {
+
+try{
+// for 3d plots: save current wgl camera to allow dragging during update
+if(plot_div._fullLayout.scene){
+const scene = plot_div._fullLayout.scene._scene;
+scene.saveLayout(plot_div.layout);
+}
+} catch(err) {console.error(err);};
+
+                    console.log("nextData")
+                    console.log(nextData)
 
                     try {
                         await Plotly.restyle(
                             plot_div,
-                            {z: [nextZ]}
+//                            nextData,
+//0,
+{
+        x: [nextData.x],
+        y: [nextData.y],
+        z: [nextData.z],
+        i: [nextData.i],
+        j: [nextData.j],
+        k: [nextData.k],
+        intensity: [nextData.z],
+},
                         );
                     } catch (err) {
                         console.error(err);
                     }
                 }
 
-                if (plot_div._pendingZ !== null) {
+                if (plot_div._pendingData !== null) {
                     requestAnimationFrame(applyUpdate);
                 } else {
-                    plot_div._zUpdateScheduled = false;
+                    plot_div._dataUpdateScheduled = false;
                 }
             };
 
@@ -72,9 +152,42 @@ function update_plot_z(session, state::SimulationState, plot_div_id=PLOT_DIV)
 end
 
 function surface_plot(state::SimulationState; figsize=(200, 400))
-    x, y, z = prepare_plot_data(state)
+    # d = prepare_plot_data(state, mode=:structured)
+    # p = PlotlyLight.plot(;type="surface", d..., connectgaps=false,)
 
-    p = PlotlyLight.plot.surface(x=x, y=y, z=z)
+    # x, y, z = prepare_plot_data(state, mode=:scatter)
+    # p = PlotlyLight.plot(type="scatter3d", x=x, y=y, z=z, surfaceaxis="2", mode="markers",
+    #     surfacecolor="rgba(148, 103, 189, 0.45)", layout=(;autosize=true), marker=(;size=2, color=z))
+
+    d = prepare_plot_data(state, mode=:tri)
+    # @info "inside plot"
+    # @info [@show (n, m[1:3], m[end-3:end]) for (n, m) in pairs(d)]
+    p = PlotlyLight.plot(;
+d...
+)
+
+    # p.layout.scene.zaxis.autorangeoptions.clipmax=1.0
+    p.layout.scene.zaxis.autorange=false
+    p.layout.scene.zaxis.range=[-0.5, 0.5]
+    p.layout.scene.aspectmode="cube"
+    p.layout.scene.zaxis.showgird=true
+    p.layout.scene.zaxis.zeroline=true
+    p.layout.scene.bgcolor="transparent"
+
+#     p.layout.autosize=true
+    p.layout.margin=(; l=4, r=4, t=4, b=4 )
+# p.layout.paper_bgcolor="transparent"
+# p.layout.plot_bgcolor="transparent"
+# p.layout.width="100%"
+# p.layout.height="100%"
+#     p.config.responsive=true
+
+    # PlotlyLight.settings.layout.margin.autosize=true
+    # PlotlyLight.settings.layout.width="100%"
+    # PlotlyLight.settings.layout.height="100%"
+    # PlotlyLight.settings.layout.margin.t=0
+    # PlotlyLight.settings.layout.margin.l=0
+    # PlotlyLight.settings.layout.margin.b=0
 
     @info "done plotting"
 
