@@ -12,12 +12,16 @@ using DelaunayTriangulation: each_solid_triangle
 const PLOT_DIV = "solution-plot"
 
 
-function prepare_plot_data(state::SimulationState; mode=:structured, offset=-1)
+function prepare_plot_data(
+    state::SimulationState;
+    mode = :structured,
+    skip_delaunay = false,
+)
     sol = state._sol[]
     if mode == :structured
         x, y = unique.(eachrow(sol.x))
         z = reshape(sol.u, length(x), length(y)) #reshaping but ws sends vector
-        return (;x=x, y=y, z=z)
+        return (; x = x, y = y, z = z)
 
     elseif mode == :scatter
         x, y = eachrow(sol.x)
@@ -26,39 +30,42 @@ function prepare_plot_data(state::SimulationState; mode=:structured, offset=-1)
         x_bdry, y_bdry = eachrow(sol.prob.boundary.x)
         z_bdry = sol.prob.bc|>data
 
-        return (;x=[x; x_bdry], y=[y; y_bdry], z=[z; z_bdry]) #inner points and boundary points
+        return (; x = [x; x_bdry], y = [y; y_bdry], z = [z; z_bdry]) #inner points and boundary points
 
     elseif mode == :tri
-        @showtime inner_p = [Tuple(p) for p in eachcol(sol.x)]
-        @showtime bdary_p = polygon(sol.prob.boundary) # WARN: private api access
-
-        @showtime boundary_nodes, points = convert_boundary_points_to_indices(
-            [bdary_p,];
-            existing_points=inner_p
-        )
-
-        @showtime tri = triangulate(inner_p; boundary_nodes=boundary_nodes)
 
         @showtime z = [
             sol.u
             data(sol.prob.bc)
         ]
 
-        @showtime x, y = (getindex.(tri.points, _idx) for _idx in 1:2)
+        kwargs = (;
+            type = "mesh3d",
+            z = z,
+            intensity = z,
+            intensitymode = "vertex",
+            colorscale = "Plasma",
+            cauto = false,
+            contour = (show = true, width = 10),
+            vertexcolor = z,
+            showscale = false, # TODO: don't redo this
+        )
 
-        @showtime i, j, k = (getindex.(each_solid_triangle(tri), _idx) .+ offset for _idx in 1:3)
+        if skip_delaunay
+            return kwargs
+        end
+        # TODO: perform triangulation only on valid points
 
-        return (;type="mesh3d",
-x=x, y=y, z=z, i=i, j=j, k=k,
-intensity=z,
-intensitymode= "vertex",
-colorscale="Plasma",
-cauto=false,
-contour=(show=true, width=10),
-vertexcolor=z,
-showscale=false,
+        @showtime inner_p = [Tuple(p) for p in eachcol(sol.x)]
+        @showtime bdary_p = polygon(sol.prob.boundary) # WARN: private api access
+        @showtime boundary_nodes, points =
+            convert_boundary_points_to_indices([bdary_p]; existing_points = inner_p)
+        @showtime tri = triangulate(inner_p; boundary_nodes = boundary_nodes)
+        @showtime x, y = (getindex.(tri.points, _idx) for _idx = 1:2)
+        @showtime i, j, k = (getindex.(each_solid_triangle(tri), _idx) .- 1 for _idx = 1:3)
 
-)# WARN: breaks the api of x, y, z
+        return (; kwargs..., x = x, y = y, i = i, j = j, k = k)
+
 
     else
         error("not recognized: $mode")
@@ -68,15 +75,22 @@ end
 const MODE = :tri
 
 # this belongs in application?
-function update_plot_z(session, state::SimulationState, plot_div_id=PLOT_DIV)
+function update_plot_data(
+    session,
+    state::SimulationState,
+    plot_div_id = PLOT_DIV;
+    skip_delaunay = false,
+)
 
-    d = prepare_plot_data(state, mode=MODE)
+    d = prepare_plot_data(state; mode = MODE, skip_delaunay = skip_delaunay)
 
     # @info "inside update"
     # @info [@show (n, m[1:3], m[end-3:end]) for (n, m) in pairs(d)]
 
 
-    Bonito.evaljs(session, js"""
+    Bonito.evaljs(
+        session,
+        js"""
 
         plot_div = document.getElementById($plot_div_id);
 
@@ -147,11 +161,11 @@ scene.saveLayout(plot_div.layout);
 
             requestAnimationFrame(applyUpdate);
         }
-    """
+    """,
     )
 end
 
-function surface_plot(state::SimulationState; figsize=(200, 400))
+function surface_plot(state::SimulationState; figsize = (200, 400))
     # d = prepare_plot_data(state, mode=:structured)
     # p = PlotlyLight.plot(;type="surface", d..., connectgaps=false,)
 
@@ -159,12 +173,10 @@ function surface_plot(state::SimulationState; figsize=(200, 400))
     # p = PlotlyLight.plot(type="scatter3d", x=x, y=y, z=z, surfaceaxis="2", mode="markers",
     #     surfacecolor="rgba(148, 103, 189, 0.45)", layout=(;autosize=true), marker=(;size=2, color=z))
 
-    d = prepare_plot_data(state, mode=:tri)
+    d = prepare_plot_data(state, mode = :tri)
     # @info "inside plot"
     # @info [@show (n, m[1:3], m[end-3:end]) for (n, m) in pairs(d)]
-    p = PlotlyLight.plot(;
-d...
-)
+    p = PlotlyLight.plot(; d...)
 
     # p.layout.scene.zaxis.autorangeoptions.clipmax=1.0
     p.layout.scene.zaxis.autorange=false
@@ -174,13 +186,13 @@ d...
     p.layout.scene.zaxis.zeroline=true
     p.layout.scene.bgcolor="transparent"
 
-#     p.layout.autosize=true
-    p.layout.margin=(; l=4, r=4, t=4, b=4 )
-# p.layout.paper_bgcolor="transparent"
-# p.layout.plot_bgcolor="transparent"
-# p.layout.width="100%"
-# p.layout.height="100%"
-#     p.config.responsive=true
+    #     p.layout.autosize=true
+    p.layout.margin=(; l = 4, r = 4, t = 4, b = 4)
+    # p.layout.paper_bgcolor="transparent"
+    # p.layout.plot_bgcolor="transparent"
+    # p.layout.width="100%"
+    # p.layout.height="100%"
+    #     p.config.responsive=true
 
     # PlotlyLight.settings.layout.margin.autosize=true
     # PlotlyLight.settings.layout.width="100%"
@@ -193,4 +205,3 @@ d...
 
     return PlotlyLight.html_div(p, PLOT_DIV)
 end
-
