@@ -2,10 +2,10 @@
 module View
 
 @showtime begin
-using Observables
-using Observables: ObservablePair
-using Bonito
-using PlotlyLight
+    using Observables
+    using Observables: ObservablePair
+    using Bonito
+    using PlotlyLight
 end
 
 
@@ -21,7 +21,7 @@ include("figures/boundary.jl")
 include("figures/surface.jl")
 
 
-export make_view, surface_plot, update_plot_z
+export make_view, surface_plot, update_plot_data
 export Dashboard
 
 end
