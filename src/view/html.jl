@@ -6,27 +6,26 @@ function make_view(c::ControlState)
 
     return Grid(
         Bonito.Label("Number of Boundary Nodes"),
-        make_view(c.numpoints; step=10),
+        make_view(c.numpoints; step = 10),
         Bonito.Label("Boundary Geometry"),
         make_view(c.boundaryshape),
         Bonito.Label("Boundary Conditions"),
-        make_view(c.bcshape)
-        ;
-        justify_content="begin",
-        align_items="begin",
-        class="dashboard-controls",
+        make_view(c.bcshape);
+        justify_content = "begin",
+        align_items = "begin",
+        class = "dashboard-controls",
     )
 end
 
 
 # TODO: if the max/min properties are updated, that is also observed
-function make_view(x::RealInRange; step=nothing, length=nothing, format=nothing)
+function make_view(x::RealInRange; step = nothing, length = nothing, format = nothing)
     if isnothing(format)
         format = string
     end
 
     slider = Bonito.StylableSlider(
-        range(x |> minimum, x |> maximum; step=step, length=length)
+        range(x |> minimum, x |> maximum; step = step, length = length),
     )
 
     slider[] = value(x)
@@ -49,8 +48,8 @@ function make_view(x::Choice)
 
     dropdown = Bonito.Dropdown(
         names;
-        index=findfirst(==(chosen(x)), names),
-        option_to_string=string,
+        index = findfirst(==(chosen(x)), names),
+        option_to_string = string,
     )
 
     ObservablePair(dropdown.value, observable(x))
@@ -61,10 +60,7 @@ function make_view(x::Choice)
         make_view(value(x))
     end
 
-    return Bonito.DOM.div(
-        dropdown,
-        variant_view;
-    )
+    return Bonito.DOM.div(dropdown, variant_view;)
 end
 
 
@@ -76,58 +72,56 @@ intformat(v) = @sprintf("%d", v)
 function make_view(x::Starfish)
     return Bonito.DOM.div(
         Bonito.Label("Size"),
-        make_view(x.R; length=100, format=floatformat),
+        make_view(x.R; length = 100, format = floatformat),
         Bonito.Label("Rotation"),
-        make_view(x.t0; length=100, format=floatformat), # make default be inferred from dtype of RealInRange
+        make_view(x.t0; length = 100, format = floatformat), # make default be inferred from dtype of RealInRange
         Bonito.Label("Number of Tips"),
-        make_view(x.w; step=1, format=intformat),
+        make_view(x.w; step = 1, format = intformat),
         Bonito.Label("Size of Tips"),
-        make_view(x.a; length=100, format=floatformat),
+        make_view(x.a; length = 100, format = floatformat),
     )
 end
 
 function make_view(x::Circumference)
     return Bonito.DOM.div(
         Bonito.Label("Size"),
-        make_view(x.R; length=100, format=floatformat),
+        make_view(x.R; length = 100, format = floatformat),
     )
 end
 
 function make_view(x::Bump)
     return Bonito.DOM.div(
         Bonito.Label("Amplitude"),
-        make_view(x.A; length=100, format=floatformat),
+        make_view(x.A; length = 100, format = floatformat),
         Bonito.Label("Spread"),
-        make_view(x.α; length=100, format=floatformat),
+        make_view(x.α; length = 100, format = floatformat),
         Bonito.Label("Center"),
-        make_view(x.μ; length=100, format=floatformat),
+        make_view(x.μ; length = 100, format = floatformat),
     )
 end
 
 function make_view(x::Sinusoidal)
     return Bonito.DOM.div(
         Bonito.Label("Amplitude"),
-        make_view(x.A; length=100, format=floatformat),
+        make_view(x.A; length = 100, format = floatformat),
         Bonito.Label("Frequency"),
-        make_view(x.ω; length=100, format=floatformat),
+        make_view(x.ω; length = 100, format = floatformat),
         Bonito.Label("Phase"),
-        make_view(x.ϕ; length=100, format=floatformat),
+        make_view(x.ϕ; length = 100, format = floatformat),
     )
 end
 
 function make_view(x::WavePacket)
     return Bonito.DOM.div(
         Bonito.Label("Amplitude"),
-        make_view(x.A; length=100, format=floatformat),
+        make_view(x.A; length = 100, format = floatformat),
         Bonito.Label("Spread"),
-        make_view(x.α; length=100, format=floatformat),
+        make_view(x.α; length = 100, format = floatformat),
         Bonito.Label("Center"),
-        make_view(x.μ; length=100, format=floatformat),
+        make_view(x.μ; length = 100, format = floatformat),
         Bonito.Label("Frequency"),
-        make_view(x.ω; length=100, format=floatformat),
+        make_view(x.ω; length = 100, format = floatformat),
         Bonito.Label("Phase"),
-        make_view(x.ϕ; length=100, format=floatformat),
+        make_view(x.ϕ; length = 100, format = floatformat),
     )
 end
-
-

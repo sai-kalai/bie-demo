@@ -14,9 +14,9 @@ using PackageCompiler
 
 PackageCompiler.create_sysimage(
     :DemoWebsite;
-    project=ROOT,
-    sysimage_path=SYSIMAGE_PATH,
-    cpu_target="generic",
+    project = ROOT,
+    sysimage_path = SYSIMAGE_PATH,
+    cpu_target = "generic",
 )
 
 @info "Sysimage build completed" output=SYSIMAGE_PATH

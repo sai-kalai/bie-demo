@@ -7,19 +7,13 @@ struct Bump{T} <: AbstractBCShape
     μ::RealInRange{T} #mean
 end
 
-defaultamplitude() = RealInRange(0.74, -1., 1.)
+defaultamplitude() = RealInRange(0.74, -1.0, 1.0)
 
 function Bump()
-    return Bump(
-        defaultamplitude(),
-        RealInRange(1., 0., 5.),
-        RealInRange(pi, 0, 2pi),
-    )
+    return Bump(defaultamplitude(), RealInRange(1.0, 0.0, 5.0), RealInRange(pi, 0, 2pi))
 end
 function (b::Bump)(t::Real)
-    return bump(
-        t;
-        tonamedtuple(b)...)
+    return bump(t; tonamedtuple(b)...)
 end
 function bump(t; A, α, μ)
     (A / (α * sqrt(2pi))) * exp(-(t - μ)^2 / (2α^2))
@@ -31,17 +25,12 @@ struct Sinusoidal{T} <: AbstractBCShape
     ϕ::RealInRange{T}
 end
 function Sinusoidal()
-    return Sinusoidal(
-        defaultamplitude(),
-        RealInRange(-10., 10.),
-        RealInRange(0., 2pi),)
+    return Sinusoidal(defaultamplitude(), RealInRange(-10.0, 10.0), RealInRange(0.0, 2pi))
 end
 function (b::Sinusoidal)(t::Real)
     return sinusoidal(t; tonamedtuple(b)...)
 end
-function sinusoidal(
-    t; A, ω, ϕ
-)
+function sinusoidal(t; A, ω, ϕ)
     return A * sin(ω * t + ϕ)
 end
 
@@ -54,17 +43,10 @@ struct WavePacket{T} <: AbstractBCShape
 end
 
 function WavePacket(sine::Sinusoidal, bump::Bump)
-    return WavePacket(
-        defaultamplitude(),
-        bump.α,
-        sine.ω,
-        sine.ϕ,
-        bump.μ,)
+    return WavePacket(defaultamplitude(), bump.α, sine.ω, sine.ϕ, bump.μ)
 end
 function WavePacket()
-    return WavePacket(
-        Sinusoidal(), Bump(),
-    )
+    return WavePacket(Sinusoidal(), Bump())
 end
 
 #NOTE: Takeaway: i really don't like constructing sin and bump again
@@ -74,7 +56,9 @@ end
 #and the thumbs in html move automatically
 function (b::WavePacket)(t::Real)
     # TODO: another problem: this constructor doesn't work
-    return b.A[] * bump(t; A=1, α=b.α[], μ=b.μ[]) * sinusoidal(t; A=1, ω=b.ω[], ϕ=b.ϕ[])
+    return b.A[] *
+           bump(t; A = 1, α = b.α[], μ = b.μ[]) *
+           sinusoidal(t; A = 1, ω = b.ω[], ϕ = b.ϕ[])
 
 end
 
@@ -89,4 +73,3 @@ end
 BCShape = Union{WavePacket,Bump,Sinusoidal}
 
 observables(x::BCShape) = (observable(f) for f in fielditerator(x))
-

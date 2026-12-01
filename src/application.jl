@@ -2,6 +2,7 @@
 #
 @showtime using Bonito
 
+
 struct ApplicationState{C,S}
     controls::C
     simulation::S
@@ -18,7 +19,7 @@ function ApplicationState()
 
     return ApplicationState(
         controls,
-        SimulationState(Observable(prob), Observable(alg), Observable(sol))
+        SimulationState(Observable(prob), Observable(alg), Observable(sol)),
     )
 end
 
@@ -32,16 +33,11 @@ function get_state(session)
     Bonito.get_metadata(session, APP_STATE_KEY) # crash here if no state
 end
 
-function list_sessions(server::Server=Bonito.get_server())
+function list_sessions(server::Server = Bonito.get_server())
     lock(server.websocket_routes.lock) do
         [
-            conn.session
-            for (_, conn) in server.websocket_routes.table
-            if conn isa Bonito.WebSocketConnection &&
-                !isnothing(conn.session)
+            conn.session for (_, conn) in server.websocket_routes.table if
+            conn isa Bonito.WebSocketConnection && !isnothing(conn.session)
         ]
     end
 end
-
-
-

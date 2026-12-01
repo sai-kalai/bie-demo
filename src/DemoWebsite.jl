@@ -6,7 +6,7 @@ module DemoWebsite
 
 # util, temporary fix
 function get_t(n)
-    range(0, 2π; length=n + 1)[1:(end-1)]
+    range(0, 2π; length = n + 1)[1:(end-1)]
 end
 
 include("configuration.jl")

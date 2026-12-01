@@ -18,7 +18,7 @@ struct Starfish{T} <: AbstractBoundaryShape
 end
 function Starfish()
     return Starfish(
-        RealInRange(0., 0., 2pi),
+        RealInRange(0.0, 0.0, 2pi),
         RealInRange(0.5, 1.5),
         RealInRange(0.3, 2.0),
         RealInRange(5, 1, 10),
@@ -32,7 +32,7 @@ function (b::Starfish)(t::Number)
         # model state. probably validation from the model itself is enough to trust
         # throwing data into simulation, but who knows.
         # Also field names of struct have to coincide with starfish callable which is weird.
-        tonamedtuple(b)...
+        tonamedtuple(b)...,
 
         # t0=b.t0, R=b.R, a=b.a, w=b.w
 

@@ -10,8 +10,7 @@ using DemoWebsite.Model
 
 @testset "Model" begin
 
-    pb = make_prob(20, :Laplace, t->(sin(t), cos(t)), :Dirichlet,
-        sin, :Interior)
+    pb = make_prob(20, :Laplace, t->(sin(t), cos(t)), :Dirichlet, sin, :Interior)
 
     alg = make_alg(:Indirect, 0.05)
 
@@ -46,15 +45,15 @@ using DemoWebsite.Model
 
 
         #modify problem data, replace by new object...
-        state2._prob[] = make_prob(20, :Laplace, t->(sin(t), cos(t)), :Dirichlet,
-            t->2*sin(t), :Interior)
+        state2._prob[] =
+            make_prob(20, :Laplace, t->(sin(t), cos(t)), :Dirichlet, t->2*sin(t), :Interior)
 
         @test state2._prob[] != state2._sol[].prob
 
         simulate!(state2)
 
         @test state2._prob[] == state2._sol[].prob
-        @test state2._sol[].u[valid] ≈ 2. * state._sol[].u[valid]
+        @test state2._sol[].u[valid] ≈ 2.0 * state._sol[].u[valid]
 
     end
 

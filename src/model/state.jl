@@ -18,34 +18,19 @@ end
 
 
 function SimulationState(prob, alg, sol)
-    return SimulationState(
-        Observable(prob),
-        Observable(alg),
-        Observable(sol),
-    )
+    return SimulationState(Observable(prob), Observable(alg), Observable(sol))
 
 end
 
 # default constructor
 function SimulationState()
-    @showtime pb = make_prob(
-        20,
-        :Laplace,
-        t->(sin(t), cos(t)),
-        :Dirichlet,
-        sin,
-        :Interior,
-    )
+    @showtime pb = make_prob(20, :Laplace, t->(sin(t), cos(t)), :Dirichlet, sin, :Interior)
 
     @showtime alg = make_alg(:Indirect, 0.05)
 
     @showtime sol = make_sol(pb, alg)
 
-    return SimulationState(
-        pb,
-        alg,
-        sol,
-    )
+    return SimulationState(pb, alg, sol)
 end
 
 # factory methods that clients can overload and use
@@ -93,7 +78,8 @@ function make_prob(
 end
 function make_alg(approach::Symbol, delta::Real)
     if approach === :Indirect
-        return IndirectBVPAlgorithm(evalmethod=DistancePolicy(delta)), IndirectBIEAlgorithm()
+        return IndirectBVPAlgorithm(evalmethod = DistancePolicy(delta)),
+        IndirectBIEAlgorithm()
     end
     error("not supported: $approach")
 end
@@ -118,10 +104,7 @@ end
 
 
 function simulate!(state::SimulationState)
-    sol = make_sol(
-        state._prob[],
-        state._alg[],
-    )
+    sol = make_sol(state._prob[], state._alg[])
 
     # update observable state
 
@@ -137,14 +120,14 @@ end
 # target = nothing
 
 function make_sol(prob, alg::Tuple) # NOTE: splatting for now, solve later upstream
-    return solve(prob, alg...; target=make_target(prob))
+    return solve(prob, alg...; target = make_target(prob))
 end
 function make_sol(prob, alg) # NOTE: splatting for now, solve later upstream
-    return solve(prob, alg; target=make_target(prob))
+    return solve(prob, alg; target = make_target(prob))
 end
 
 
-function make_target(prob; n_grid=50)
+function make_target(prob; n_grid = 50)
 
     # global target
 
@@ -154,11 +137,8 @@ function make_target(prob; n_grid=50)
 
     xmin, xmax, ymin, ymax = extrema(prob.boundary) # TODO remove this coupling, but need to include target in bvp definition upstream
     # TODO: dont define eval domain every time
-    xs = range(xmin, xmax, length=n_grid)
-    ys = range(ymin, ymax, length=n_grid)
+    xs = range(xmin, xmax, length = n_grid)
+    ys = range(ymin, ymax, length = n_grid)
     target = stack((x, y) for y in ys for x in xs)
     return target
 end
-
-
-

@@ -18,14 +18,13 @@ struct RealInRange{T<:Real}
     function RealInRange{T}(
         value::Observable{T},
         min::Observable{T},
-        max::Observable{T}
+        max::Observable{T},
     ) where {T}
 
         min[] <= max[] ||
             throw(ArgumentError("Minimum must be less than or equal to maximum"))
 
-        min[] <= value[] <= max[] ||
-            throw(ArgumentError("Value must be within range"))
+        min[] <= value[] <= max[] || throw(ArgumentError("Value must be within range"))
 
         new{T}(value, min, max)
     end
@@ -35,16 +34,10 @@ function RealInRange(value::Real, min::Real, max::Real)
 
     T = typeof(v)
 
-    RealInRange{T}(
-        Observable(v),
-        Observable(lo),
-        Observable(hi)
-    )
+    RealInRange{T}(Observable(v), Observable(lo), Observable(hi))
 end
-RealInRange(min::Real, max::Real) =
-    RealInRange(min, min, max)
-RealInRange(::Type{T}=Float64) where T<:Real =
-    RealInRange(zero(T), zero(T), one(T))
+RealInRange(min::Real, max::Real) = RealInRange(min, min, max)
+RealInRange(::Type{T} = Float64) where {T<:Real} = RealInRange(zero(T), zero(T), one(T))
 RealInRange(val::Real) = RealInRange(val, val)
 
 
@@ -62,7 +55,7 @@ end
 # Getters return values, not observables
 
 value(x::RealInRange) = x._value[]
-function Base.getindex(x::RealInRange{T}) where T
+function Base.getindex(x::RealInRange{T}) where {T}
     value(x)
 end
 Base.minimum(x::RealInRange) = x._min[]
@@ -70,7 +63,7 @@ Base.maximum(x::RealInRange) = x._max[]
 Base.extrema(x::RealInRange) = (minimum(x), maximum(x))
 
 # Setters
-function setvalue!(x::RealInRange{T}, v::Real) where T
+function setvalue!(x::RealInRange{T}, v::Real) where {T}
     v = convert(T, v)
     isinrange(v, minimum(x), maximum(x)) ||
         throw(ArgumentError("Value outside allowed range"))
@@ -78,33 +71,29 @@ function setvalue!(x::RealInRange{T}, v::Real) where T
     return v
 end
 # this should be the preferred api
-function Base.setindex!(x::RealInRange{T}, v::Real) where T
+function Base.setindex!(x::RealInRange{T}, v::Real) where {T}
     setvalue!(x, v)
 end
 # TODO: experiment with setindex! and notify() to provide observable-like api
 # also how to make setters also use setindex?
 
-function setminimum!(x::RealInRange{T}, v::Real) where T
+function setminimum!(x::RealInRange{T}, v::Real) where {T}
     v = convert(T, v)
 
-    v < maximum(x) ||
-        throw(ArgumentError("Minimum must be less than maximum"))
+    v < maximum(x) || throw(ArgumentError("Minimum must be less than maximum"))
 
-    v <= value(x) ||
-        throw(ArgumentError("New minimum exceeds current value"))
+    v <= value(x) || throw(ArgumentError("New minimum exceeds current value"))
 
     x._min[] = v
     return v
 end
 
-function setmaximum!(x::RealInRange{T}, v::Real) where T
+function setmaximum!(x::RealInRange{T}, v::Real) where {T}
     v = convert(T, v)
 
-    v > minimum(x) ||
-        throw(ArgumentError("Maximum must be greater than minimum"))
+    v > minimum(x) || throw(ArgumentError("Maximum must be greater than minimum"))
 
-    v >= value(x) ||
-        throw(ArgumentError("New maximum is below current value"))
+    v >= value(x) || throw(ArgumentError("New maximum is below current value"))
 
     x._max[] = v
     return v
@@ -125,7 +114,7 @@ struct Choice{A}
 end
 function Choice(choices...)
     names = [c |> typeof |> nameof for c in choices]
-    choices = Dict(n => c for (n, c) in zip(names, choices) ) # not sure if nameof type is expressive enough as keys...
+    choices = Dict(n => c for (n, c) in zip(names, choices)) # not sure if nameof type is expressive enough as keys...
     return Choice(names |> first |> Observable, choices)
 end
 # convenience constructor for union of types that support zero-argument ctor
@@ -135,8 +124,9 @@ end
 
 # setters
 function setchosen!(x::Choice, key::Symbol)
-    haskey(x._choices, key) ||
-        throw(ArgumentError("Unknown choice: $key, expected one of $(x._choices|>keys|>collect)"))
+    haskey(x._choices, key) || throw(
+        ArgumentError("Unknown choice: $key, expected one of $(x._choices|>keys|>collect)"),
+    )
     x._chosen[] = key
     return value(x)
 end
@@ -162,7 +152,7 @@ choices(x::Choice) = x._choices
 struct Switch
     _value::Observable{Bool}
 end
-Switch(initial::Bool=false) = Switch(Observable(initial))
+Switch(initial::Bool = false) = Switch(Observable(initial))
 value(x::Switch) = x._value[]
 function setvalue!(x::Switch, v::Bool)
     x._value[] = v
@@ -183,9 +173,8 @@ observable(x::Switch) = x._value
 # get all the observables in the options
 observables(x::RealInRange) = (observable(x), observable_min(x), observable_max(x))
 observables(x::Switch) = (observable(x),)
-observables(x::Choice) = (observable(x), (x |> values .|> observables |> Iterators.flatten)...)
+observables(x::Choice) =
+    (observable(x), (x |> values .|> observables |> Iterators.flatten)...)
 
 # base case: empty list
 observables(::Any) = ()
-
-

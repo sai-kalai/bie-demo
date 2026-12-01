@@ -9,8 +9,16 @@ using ..Model
 
 export ControlState
 
-export Choice, RealInRange, Switch, value, setmaximum!, setminimum!, setvalue!,
-    chosen, setchosen!, choices
+export Choice,
+    RealInRange,
+    Switch,
+    value,
+    setmaximum!,
+    setminimum!,
+    setvalue!,
+    chosen,
+    setchosen!,
+    choices
 export observable, observable_max, observable_min, observables
 
 export BoundaryShape, Circumference, Starfish
@@ -52,14 +60,15 @@ function ControlState()
         Switch(),
         RealInRange(80, 40, 100),
         Choice(Starfish(), Circumference()),
-        Choice(BCShape)
+        Choice(BCShape),
     )
 end
 
 # "snapshot" functions to take current state of observables from ViewModel state
 # application layer can use these to construct and run sumulation
 
-observables(x::ControlState) = (observables(f) for f in fielditerator(x)) |> Iterators.flatten
+observables(x::ControlState) =
+    (observables(f) for f in fielditerator(x)) |> Iterators.flatten
 
 function Model.make_prob(controls::ControlState)
     return Model.make_prob(
@@ -79,4 +88,3 @@ function Model.make_alg(controls::ControlState)
 end
 
 end
-

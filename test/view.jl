@@ -2,7 +2,4 @@
 
 @info "Testing View"
 
-@testset begin
-
-
-end
+@testset begin end

@@ -37,6 +37,3 @@ function sync!(s::SimulationState, c::ControlState)
 
     return nothing
 end
-
-
-
