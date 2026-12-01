@@ -49,9 +49,9 @@ rir() = RealInRange(randn(), randn() - 10, randn() + 10)
 
 
         shapes = (;
-            bump=Bump(rir(), rir(), rir(),),
-            sinusoidal=Sinusoidal(rir(), rir(), rir()),
-            wavepacket=WavePacket(rir(), rir(), rir(), rir(), rir()),
+            bump = Bump(rir(), rir(), rir()),
+            sinusoidal = Sinusoidal(rir(), rir(), rir()),
+            wavepacket = WavePacket(rir(), rir(), rir(), rir(), rir()),
         )
 
         @test shapes.bump isa Bump
@@ -77,8 +77,8 @@ rir() = RealInRange(randn(), randn() - 10, randn() + 10)
         circ = Circumference()
 
         shapes = (;
-            starfish=Starfish(rir(), rir(), rir(), RealInRange(1, 5)),
-            circ=Circumference(rir()),
+            starfish = Starfish(rir(), rir(), rir(), RealInRange(1, 5)),
+            circ = Circumference(rir()),
         )
 
         @test shapes.starfish isa Starfish
@@ -104,11 +104,11 @@ rir() = RealInRange(randn(), randn() - 10, randn() + 10)
             # TODO:
             # r1 = RealInRange(Observable(0.), Observable(0.), Observable(1.))
 
-            r2 = RealInRange(0., 0., 1.)
+            r2 = RealInRange(0.0, 0.0, 1.0)
 
-            @test r2._value[] == 0.
-            @test r2._min[] == 0.
-            @test r2._max[] == 1.
+            @test r2._value[] == 0.0
+            @test r2._min[] == 0.0
+            @test r2._max[] == 1.0
 
             # @test r1 == r2
 
@@ -117,17 +117,17 @@ rir() = RealInRange(randn(), randn() - 10, randn() + 10)
             # )
 
             # interval bounds incorrect
-            @test_throws ArgumentError RealInRange(0., 1., 0.)
+            @test_throws ArgumentError RealInRange(0.0, 1.0, 0.0)
             # val out of range
-            @test_throws ArgumentError RealInRange(-1., 0., 1.)
+            @test_throws ArgumentError RealInRange(-1.0, 0.0, 1.0)
 
-            @test RealInRange(0., 1.) == RealInRange(0., 0., 1.)
+            @test RealInRange(0.0, 1.0) == RealInRange(0.0, 0.0, 1.0)
 
-            @test RealInRange(Float64) == RealInRange(0., 0., 1.)
+            @test RealInRange(Float64) == RealInRange(0.0, 0.0, 1.0)
 
-            @test RealInRange(1.) == RealInRange(1., 1., 1.)
+            @test RealInRange(1.0) == RealInRange(1.0, 1.0, 1.0)
 
-            r = RealInRange(0., 0., 1.)
+            r = RealInRange(0.0, 0.0, 1.0)
 
             @test value(r) == r._value[]
             @test r[] == r._value[]
@@ -147,7 +147,7 @@ rir() = RealInRange(randn(), randn() - 10, randn() + 10)
 
             setmaximum!(r, 0.9)
             # less than left bound
-            @test_throws ArgumentError setmaximum!(r, -1.)
+            @test_throws ArgumentError setmaximum!(r, -1.0)
             #less than current value TODO: maybe just move both instead of throwing
             @test_throws ArgumentError setmaximum!(r, 0.3)
             @test maximum(r) == 0.9
@@ -155,12 +155,12 @@ rir() = RealInRange(randn(), randn() - 10, randn() + 10)
 
             setminimum!(r, 0.1)
             # more than right bound
-            @test_throws ArgumentError setminimum!(r, 2.)
+            @test_throws ArgumentError setminimum!(r, 2.0)
             #more than current value
             @test_throws ArgumentError setminimum!(r, 0.6)
             @test minimum(r) == 0.1
 
-            r = RealInRange(0.5, 0., 1.)
+            r = RealInRange(0.5, 0.0, 1.0)
             @test observable(r) isa Observable{Float64}
             @test observable(r)[] == 0.5
             @test observable_min(r) isa Observable{Float64}
