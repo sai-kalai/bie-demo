@@ -1,41 +1,20 @@
 
 @showtime using PlotlyLight
-function make_app(view_factory = (s)->Dashboard(s.controls, s.simulation))
-    tailwind_setup = js"""
-    // Configure Tailwind before loading its runtime.
-    window.tailwind = {
-        config: {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ["Inter", "system-ui", "sans-serif"],
-                        mono: ["JetBrains Mono", "monospace"],
-                    },
-                    colors: {
-                        void: "#050508",
-                        obsidian: "#0a0a0f",
-                        panel: "#0e0e16",
-                        neonPurple: "#b026ff",
-                        neonGreen: "#00ff66",
-                        neonOrange: "#ff6b00",
-                    }
-                }
-            }
-        }
-    };
-
-    const script = document.createElement("script");
-    script.src = "https://cdn.tailwindcss.com";
-    document.head.appendChild(script);
-"""
+function make_app(
+    view_factory = (session, appstate)->begin
+        Dashboard(session, appstate.controls, appstate.simulation)
+    end,
+)
 
     # Load the external stylesheet as a Bonito asset.
-    stylesheet = Bonito.Asset(joinpath(pwd(), "assets", "styles.css"))
-    stylesheet2 = Bonito.Asset(joinpath(pwd(), "assets", "styles2.css"))
+    stylesheets = [Bonito.Asset(joinpath(pwd(), "assets", n))
+
+                   for n in [
+        "styles.css",
+        "styles2.css",
+    ]]
 
     println(pwd())
-    println(stylesheet)
 
     PlotlyLight.preset.template.plotly_dark!()
 
@@ -94,8 +73,15 @@ function make_app(view_factory = (s)->Dashboard(s.controls, s.simulation))
         # @info os
         # TODO: compute initial state in this callback so that it's unique to the session
         r = DOM.html(
-            DOM.head(Bonito.TailwindCSS, tailwind_setup, stylesheet, stylesheet2),
-            DOM.body(DOM.div(view_factory(state); class = "dashboard-root")),
+            DOM.head(
+                DOM.meta(charset = "UTF-8"), # huh?
+                # DOM.title(
+                #     "PDE // SOLVER STUDIO — Interactive Spectral & Finite-Difference Engine",
+                # ),
+                Bonito.TailwindCSS,
+                stylesheets...,
+            ),
+            DOM.body(DOM.div(view_factory(session, state); class = "dashboard-root")),
         )
         return r
 
