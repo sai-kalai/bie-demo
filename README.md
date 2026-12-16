@@ -23,14 +23,14 @@ The current application includes:
 
 The current demo considers the interior Laplace boundary-value problem
 
-\[
+$$
 \begin{aligned}
 \Delta u(x,y) &= 0, && (x,y)\in\Omega,\\
 u(x,y) &= g(x,y), && (x,y)\in\partial\Omega,
 \end{aligned}
-\]
+$$
 
-where \(\Omega\subset\mathbb{R}^2\) is the domain enclosed by the selected boundary and \(g\) is the prescribed Dirichlet boundary data.
+where $\Omega\subset\mathbb{R}^2$ is the domain enclosed by the selected boundary and $g$ is the prescribed Dirichlet boundary data.
 
 The boundary is represented by a discretized closed curve. The numerical problem is constructed and solved through [BoundaryIntegralPDE.jl](https://github.com/sai-kalai/BoundaryIntegralPDE.jl), using the indirect boundary-integral formulation configured in the application.
 
@@ -38,7 +38,7 @@ The boundary is represented by a discretized closed curve. The numerical problem
 
 | Input | Current options |
 |---|---|
-| Boundary geometry | Starfish, circumference (circle) |
+| Boundary geometry | Starfish, circumference  |
 | Boundary discretization | Number of boundary nodes |
 | Boundary data | Bump, sinusoidal, wave packet |
 | PDE | Laplace equation |
@@ -85,7 +85,7 @@ julia --project=. -e 'using Pkg; Pkg.instantiate()'
 Start the application:
 
 ```bash
-julia --project=. -e 'using DemoWebsite; server = DemoWebsite.start_server(DemoWebsite.make_app()); wait(server)'
+julia --project=. -e 'using DemoWebsite; DemoWebsite.julia_main()'
 ```
 
 By default, the application listens on **http://localhost:8080**.
@@ -119,11 +119,8 @@ The current implementation recomputes the solution in response to control change
 bie-demo/
 ├── assets/
 │   ├── styles.css
-│   └── styles2.css
 ├── configuration/
 │   └── base.yaml
-├── scripts/
-│   └── build_sysimage.jl
 ├── src/
 │   ├── DemoWebsite.jl
 │   ├── application.jl
@@ -154,7 +151,7 @@ bie-demo/
 The code is organized into three main layers:
 
 - **Model** (`src/model/`) — represents the boundary-value problem, solver configuration, and simulation state.
-- **ViewModel** (`src/viewmodel/`) — defines the interactive controls and the parameterized boundary and boundary-data shapes.
+- **ViewModel** (`src/viewmodel/`) — defines the interactive controls: state and validation.
 - **View** (`src/view/`) — builds the Bonito dashboard, control widgets, and Plotly visualization.
 
 The application and startup layers connect these components:
@@ -163,11 +160,100 @@ The application and startup layers connect these components:
 - `compute.jl` synchronizes control values with the numerical model and triggers a solve.
 - `startup.jl` configures the web app, loads the stylesheets, and starts the Bonito server.
 
+
+```mermaid
+
+flowchart LR
+    U["User"] <--> UI["Browser Dashboard<br/>Bonito + HTML/CSS"]
+    UI <--> VM["ControlState<br/>Interactive controls"]
+    VM --> APP["Application<br/>Session state + callbacks"]
+    APP --> MODEL["Model<br/>SimulationState"]
+    MODEL --> SOLVER["BoundaryIntegralPDE.jl"]
+    SOLVER --> MODEL
+    MODEL --> PLOT["PlotlyLight.jl<br/>3D solution visualization"]
+    PLOT --> UI
+
+    subgraph View
+        UI
+        PLOT
+    end
+
+    subgraph Application
+        APP
+    end
+
+    subgraph Model
+        MODEL
+        SOLVER
+    end
+
+    subgraph ViewModel
+        VM
+    end
+
+```
+
+### Network Communication
+
+The lifecycle of a typical browser session, from the initial page load to
+subsequent user interactions is presented in the sequence diagram below. When a
+session starts, the application initializes the interactive controls,
+constructs the boundary-value problem, and computes the initial solution. The
+dashboard then renders the solution as a 3D Plotly surface. When a user changes
+a control, the update is propagated to the Julia backend through Bonito's
+observable mechanism. The application synchronizes the updated parameters with
+the numerical model, runs the solver again, and sends the updated plot data to
+the browser. Plotly then refreshes the visualization to reflect the new
+solution. Depending on which parameter changed, the application may also need
+to recompute the triangulation used for the surface.
+
+```mermaid
+
+sequenceDiagram
+    autonumber
+    actor User
+    participant Browser
+    participant Plot as Plotly Visualization
+    participant Bonito as Bonito Server
+    participant App as Application
+    participant VM as ViewModel
+    participant Model as Simulation Model
+    participant Solver as BoundaryIntegralPDE
+
+    User->>Browser: Open dashboard
+    Browser->>Bonito: HTTP request / Open WebSocket connection
+    Bonito->>App: Create browser session
+    App->>VM: Create ControlState
+    VM-->>App: Default controls
+    App->>Model: Construct initial problem and algorithm
+    Model->>Solver: Solve boundary-value problem
+    Solver-->>Model: Initial solution
+    Model-->>App: SimulationState
+    App-->>Bonito: Build dashboard
+    Bonito-->>Browser: HTML, CSS and interactive controls
+    Browser->>Plot: Render initial 3D solution
+
+    User->>Browser: Change geometry or boundary data
+    Browser->>Bonito: Send observable update: WebSocket message
+    Bonito->>App: Trigger synchronization callback
+    App->>VM: Read current control values
+    VM-->>App: Updated parameters
+    App->>Model: Construct updated problem and algorithm
+    Model->>Solver: Solve updated problem
+    Solver-->>Model: Updated solution
+    Model-->>App: Update SimulationState
+    App->>Plot: Prepare updated plot data
+    Plot->>Browser: Plotly.restyle()
+    Browser-->>User: Display updated 3D surface
+```
+
+
 ## Configuration and deployment
 
-The server configuration is read from `configuration/base.yaml`. The repository also contains a Dockerfile intended to build a compiled application.
-
-**Container build status:** The Dockerfile in this branch currently refers to `Manifest.toml` and `scripts/simple.jl`, neither of which is present in the branch tree. Consequently, the checked-in Docker build is not yet self-contained. The Docker workflow should be updated and tested before relying on it for deployment.
+The server configuration is read from `configuration/base.yaml`. The repository
+also contains a Dockerfile intended to build a compiled application. The
+container is built locally and then deployed in NorthFlank. The local
+build is chosen due to Julia's memory-intensive compilation.
 
 ## Development
 
@@ -197,7 +283,7 @@ This repository is an evolving demo rather than a general-purpose PDE platform. 
 
 ## License
 
-No license file is currently present in this branch. Until a license is added, the repository should not be assumed to grant standard open-source reuse or redistribution rights.
+MIT
 
 ---
 

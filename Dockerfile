@@ -32,7 +32,7 @@ COPY src/ ./src/
 # Build the sysimage against the application's locked project environment.
 # RUN /usr/bin/time -v juliac
 
-RUN /usr/bin/time -v ~/.julia/bin/juliac --output-exe simple --bundle build --trim ./scripts/simple.jl
+# RUN /usr/bin/time -v ~/.julia/bin/juliac --output-exe simple --bundle build --trim ./scripts/simple.jl
 RUN /usr/bin/time -v ~/.julia/bin/juliac --output-exe run --bundle build --trim=no .
 
 # FROM debian:bookworm-slim AS runtime
