@@ -45,6 +45,8 @@ RUN /usr/bin/time -v ~/.julia/bin/juliac --output-exe run --bundle build --trim=
 COPY assets/ ./assets/
 COPY configuration/ ./configuration/
 
+ENV JULIA_HEAP_SIZE_HINT=400M
+
 ENTRYPOINT ["build/bin/run"]
 
 # ==========================================
