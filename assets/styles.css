@@ -1,9 +1,47 @@
+:root {
+  --bg-void: #050508;
+  --bg-panel: #0a0a0f;
+  --bg-elevated: #11111b;
+  --border-subtle: rgba(255, 255, 255, 0.09);
+
+  --accent-purple: #b026ff;
+  --accent-green: #00ff66;
+  --accent-orange: #ff6b00;
+
+  --glow-purple: 0 0 16px rgba(176, 38, 255, 0.32);
+  --glow-green: 0 0 16px rgba(0, 255, 102, 0.28);
+  --glow-orange: 0 0 16px rgba(255, 107, 0, 0.34);
+
+  --dim-purple: rgba(176, 38, 255, 0.12);
+  --dim-green: rgba(0, 255, 102, 0.18);
+  --dim-orange: rgba(255, 107, 0, 0.14);
+
+  --mid-purple: rgba(176, 38, 255, 0.22);
+  --mid-green: rgba(0, 255, 102, 0.28);
+  --mid-orange: rgba(255, 107, 0, 0.24);
 
 
-/* Page defaults */
+    --tw-text-opacity: 1;
+
+    --text-primary: #f4f5f9;
+    --text-color-zinc: rgb(228 228 231 / var(--tw-text-opacity, 1));
+  --text-muted: #8e94ab;
+
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+
+  --fontweight-bold: 800;
+  --fontweight-semibold: 600
+}
+
+html,
 body {
-    margin: 0;
-    padding: 0;
+  margin: 0;
+  padding: 0;
+  min-height: 100dvh;
+  background-color: var(--bg-void);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
 }
 
 /* The outer application container */
@@ -14,22 +52,30 @@ body {
     overflow: hidden;
 }
 
-/* Main dashboard grid */
+/* Preserve Left Sidebar + Center Plot Grid */
 .dashboard-grid {
-    width: 100%;
-    height: 100%;
-    box-sizing: border-box;
-    margin: 8px;
-    padding: 8px;
-    position: relative;
-    overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(310px, 3fr) 10fr;
+  grid-template-areas:
+    "header header"
+    "sidebar main"
+    "footer main";
+  gap: 14px;
+  padding: 0px;
+  margin: 14px;
+  min-height: 100dvh;
+  box-sizing: border-box;
+  background:
+    radial-gradient(circle at 15% 12%, rgba(176, 38, 255, 0.09), transparent 42%),
+    radial-gradient(circle at 82% 20%, rgba(0, 255, 102, 0.06), transparent 40%),
+    var(--bg-void);
 }
 
 /* Shared card appearance */
 .dashboard-card {
-    color: white;
-    background-color: silver;
-    border-radius: 2px;
+    /* color: white; */
+    /* background-color: black; */
+    border-radius: 3px;
     box-sizing: border-box;
     min-width: 0;
     min-height: 0;
@@ -38,27 +84,311 @@ body {
     margin: 0;
 }
 
-/* Individual grid areas */
 .dashboard-header {
-    grid-area: header;
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
 }
 
 .dashboard-sidebar {
-    grid-area: sidebar;
-    overflow-y: auto;
+  grid-area: sidebar;
+  overflow-y: auto;
+  max-height: calc(100dvh - 110px);
+  padding: 14px;
 }
 
 .dashboard-main {
-    grid-area: main;
-    overflow: hidden;
+  grid-area: main;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 0px;
 }
 
 .dashboard-footer {
-    grid-area: footer;
+  grid-area: footer;
+  padding: 8px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
 }
 
-/* Controls layout */
-.dashboard-controls {
-    width: 100%;
+/* HUD Panels & Corner Reticles */
+.hud-panel {
+  background: linear-gradient(180deg, rgba(17, 17, 27, 0.92), rgba(10, 10, 15, 0.96));
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  padding: 0.5rem;
+}
+
+.hud-bracket {
+  position: relative;
+  border-color: rgba(176, 38, 255, 0.28);
+  box-shadow: var(--glow-purple);
+}
+
+.hud-corner {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  z-index: 5;
+}
+.hud-corner.tl { top: 8px; left: 8px; border-top: 2px solid var(--accent-green); border-left: 2px solid var(--accent-green); }
+.hud-corner.tr { top: 8px; right: 8px; border-top: 2px solid var(--accent-green); border-right: 2px solid var(--accent-green); }
+.hud-corner.bl { bottom: 8px; left: 8px; border-bottom: 2px solid var(--accent-orange); border-left: 2px solid var(--accent-orange); }
+.hud-corner.br { bottom: 8px; right: 8px; border-bottom: 2px solid var(--accent-orange); border-right: 2px solid var(--accent-orange); }
+
+/* Status & Palette Accents */
+.pde-title {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+
+.pde-status-pill {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent-green);
+  border: 1px solid rgba(0, 255, 102, 0.45);
+  background: rgba(0, 255, 102, 0.08);
+  box-shadow: var(--glow-green);
+  padding: 4px 10px;
+  border-radius: 999px;
+}
+
+
+/* SELECT */
+.pde-select {
+  appearance: none;
+  -webkit-appearance: none;
+  gap: 8px;
+  width: 100%;
+  padding: 6px;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+
+}
+
+.pde-select .buttons {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.pde-select .button {
+    display: flex;
+    text-align: left;
+    flex-direction: column;
+}
+
+.pde-select .button label {
+  display: inline-block;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+  color: #222;
+}
+
+.pde-select .button input {
+  display: inline-block;
+  padding: 6px 12px;
+  margin: 2px;
+ /*NOTE: show or not show radio circles?   */
+  opacity: 0;
+  position: absolute;
+
+  pointer-events: none;
+  border-radius: 6px;
+  background: var(--bg-elevated);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  cursor: pointer;
+}
+
+.pde-select .button input:hover + label {
+  border-color: var(--accent-orange);
+  box-shadow: var(--glow-orange);
+  outline: 2px solid #555;
+  outline-offset: 1px;
+}
+
+.pde-select .button input:checked + label  {
+  /* background-color: var(--accent-green); */
+  color: var(--accent-purple);
+  font-weight: 700;
+  /* background: #222; */
+  border-color: var(--accent-purple);
+}
+
+.pde-select .variant {
+    margin-top: 0.5rem
+
+}
+
+/* Control Cards & Dynamic Sub-Variants */
+.pde-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.pde-card {
+  background: rgba(10, 10, 15, 0.85);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  padding: 12px;
+}
+
+.pde-card-title {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  margin-bottom: 10px;
+  border-bottom-width: 1px;
+}
+
+.pde-subcontrols {
+  margin-top: 10px;
+  padding-left: 10px;
+  border-left: 2px solid var(--accent-purple);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* Option Buttons (Replacing Dropdowns) */
+.pde-btn-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.pde-option-btn {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  background: var(--bg-elevated);
+  border: 1px solid var(--border-subtle);
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.pde-option-btn:hover {
+  color: var(--text-primary);
+  border-color: rgba(176, 38, 255, 0.55);
+}
+
+.pde-option-btn.is-active {
+  color: var(--bg-void);
+  background: var(--accent-green);
+  border-color: var(--accent-green);
+  box-shadow: var(--glow-green);
+  font-weight: 700;
+}
+
+/* Sliders & Tabular Numeric Readouts */
+.pde-slider-row {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.pde-slider-header {
+  display: flex;
+  font-family: var(--font-mono);
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.82rem;
+  color: var(--text-primary);
+}
+
+
+.pde-slider-row .info {
+    display: flex;
+    gap: 0.375rem;
+}
+
+.pde-slider-row  .symbol {
+    color: var(--accent-green);
+}
+
+.pde-slider .text {
+
+}
+
+.pde-slider-row .value {
+    font-weight: var(--fontweight-semibold);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--accent-green);
+  font-variant-numeric: tabular-nums;
+
+  padding-top: 0.125rem;
+  padding-bottom: 0.125rem;
+  border-width: 1px;
+  border-color: var(--mid-green);
+  background-color: var(--dim-green);
+  border-radius: 0.25rem;
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
+}
+
+.pde-slider-row .neon-slider {
+  accent-color: var(--accent-purple);
+  width: 100%;
+  cursor: pointer;
+}
+
+/* Orange Nudge / Action Trigger Accent */
+.nudge-btn {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--accent-orange);
+  background: rgba(255, 107, 0, 0.1);
+  border: 1px solid rgba(255, 107, 0, 0.5);
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  transition: all 140ms ease;
+}
+
+.nudge-btn:hover {
+  color: var(--bg-void);
+  background: var(--accent-orange);
+  box-shadow: var(--glow-orange);
+}
+
+/* Plot Stage */
+.pde-plot-stage {
+  flex: 1;
+  min-height: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 

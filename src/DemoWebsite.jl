@@ -2,36 +2,55 @@
 module DemoWebsite
 
 
-using Bonito
-using WGLMakie
+# abstract type AbstractControl end
 
+# util, temporary fix
+function get_t(n)
+    range(0, 2π; length = n + 1)[1:(end-1)]
+end
 
+include("configuration.jl")
 
-using BoundaryIntegralPDE
-using BoundaryIntegralPDE.DevTools
+include("model/Model.jl")
+include("viewmodel/ViewModel.jl")
+include("view/View.jl")
 
+using .Model
+using .ViewModel
+using .View
 
-include("../scripts/layout.jl")
-include("state.jl")
+include("compute.jl")
+include("application.jl")
 include("startup.jl")
-include("layout.jl")
-
-export DefaultCard, Controls, Dashboard, make_app
-
-export State
 
 
-export start_server, make_app, default_state
+# export Model
+
+export start_server, make_app
 
 export main
 
-
-function main()
-
-    state = default_state()
-    app = make_app(state)
-    server = start_server(app)
+function real_main()
+    @showtime app = make_app()
+    @showtime server = start_server(app)
+    return server
 end
 
+
+function julia_main()::Cint
+    @info "julia main"
+    server = real_main()
+    wait(server)
+    return 0
+end
+
+function @main(ARGS)
+    @info ARGS
+    julia_main()
+    return 0
+end
+
+
+include("precompiles.jl")
 
 end
